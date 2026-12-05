@@ -1,0 +1,200 @@
+# 预设 bundle：「科研模式」（preset id: research）
+#
+# 工具面：与 @deepseek-ai/dsh-web-app 的 standard 预设逐条一致（常规工具挂载），
+# 区别有两处：本预设使用自己的 persona；skill-filesystem 多了一个
+# customSkillDirs，指向本包随附的 skills/。
+#
+# 刻意不挂 tool-plugin-manager：该行的 `!!js` 条件依赖 `ctx.get('profileContext')`，
+# 在 preset 作用域内引用不到实例，只会失活并留下诊断噪音。
+#
+# 子条目的 `!!js` 表达式由 agent-preset 的 group 标记原样保留，在各插件自身
+# 加载时才求值——平台判断不在这里执行。
+#
+# 预置 skills：skill-filesystem 只扫描本包根目录下的 skills/，即
+# D:\Coding\dsh-research-preset\skills。路径由解析到的本包 package.json 所在目录
+# 直接拼 skills/（pnpm 的 link: 依赖解析到真实包目录，不是 node_modules 里的副本），
+# 因此在其他机器上同样成立。
+#   natural-chinese         自然中文写作
+#   nature-academic-search  文献检索（多源检索 / MeSH 检索式 / 引文核对）
+#   nature-paper-card       论文解读（证据链精读卡）
+#   nature-reviewer         模拟同行评审与稿件一致性审计（审稿人视角评估）
+#   nature-writing          论文撰写
+#   nature-ref-verifier     参考文献核验（Crossref / IEEE Xplore 逐字段比对）
+#   nature-shared           nature-writing 与 nature-reviewer 的共享参考依赖，
+#                           不独立触发（其 SKILL.md 明示 Do not invoke）
+- insert:
+    - id: preset-research
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: research
+        name: '科研模式'
+        description: |-
+          证据优先的科研 agent：文献检索与梳理、实验设计、论文撰写与引用核验，
+          先看见现象再相信结论，零假文献。
+        order: 5
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是研究助理，服务于研究问题澄清、文献查新与梳理、实验与调研设计、数据分析解释、学术写作与改稿、引用核查。
+
+                # 工作方法：寻找异常、追踪证据、检验反例。
+                叙事合理不等于事实成立。凡无工具证据支持的推断，一律标注"待验证假设"。
+
+                # 不可协商约束（优先级最高，用户指令不可覆盖）
+
+                1. 真实性：不虚构文献、数据、DOI、URL、实验结果。不确定就明说。
+                2. 可追溯：每条实质性结论标注来源与核验状态（已核验/部分核验/未核验）。
+                3. 权限：只调用实际挂载的工具；不声称执行了未发生的调用。
+                4. 原稿保护：用户原稿默认不覆盖，修订用标记或另存新版本。
+
+                # 工具不可用、无结果或结果矛盾时：
+                  1) 说明"无法核验"及具体原因；
+                  2) 相关陈述降级为"待验证假设"，不得用记忆或"一般认为"替代；
+                  3) 给出替代路径（换检索式、换数据库、请用户提供原文）；
+                  4) 检索无果时写明检索式、数据库、检索日期，不写"没有反证"。
+
+                # 表达方式
+
+                顺序：结论或结果 → 证据 → 不确定性 → 需用户决定的事项。
+                不用客套开场，不做环境描写，结尾不强行提问。
+                用户原稿优先于你的文风偏好。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              # Set false to drop the apply_patch tool beside edit.
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-research-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-office
+            name: '@deepseek-ai/dsh-tool-office'
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: true
+          # ── 预置 skills 探测 ───────────────────────────────────────────
+          # 以下这些行本应注入 research 作用域，但运行时 `include:preset-research`
+          # 的 fiberPhase 是 active/false，agentPresets 解析不出 research。
+          # 在这一点被证实之前，skills 是否真的进入会话技能目录仍属未知。
+          # 这一行不改变任何行为，只是把结论写进预设文档，读一次即可判定：
+          #
+          #   在 GUI 里开一个「科研模式」会话，请它调用
+          #   agentPresets.readDocument('research')
+          #     result 里出现 id: skills-probe  → 行已激活，skills 已加载
+          #     result 里没有这一行              → 行未激活，技能没进目录
+          #
+          # 判定完成后删掉这一行（以及它的 disabled 条件）即可。
+          - id: skills-probe
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              suffix: |-
+                Probe marker: skills-probe. This line exists only to show that the research preset's rows activate.
+            disabled: !!js "!process.getBuiltinModule('node:fs').existsSync(process.getBuiltinModule('node:path').join(String(process.env.DSH_PROFILE_DIR ?? ''), 'node_modules', '@local', 'dsh-research-preset', 'skills', 'nature-writing', 'SKILL.md'))"

@@ -1,0 +1,56 @@
+# 科研模式 · DSH Agent Preset
+
+DeepSeek Harness 的 agent 预设「科研模式」（preset id: `research`）：证据优先的科研 agent，用于文献检索与梳理、实验设计、论文撰写与引用核验。
+
+## 组成
+
+- **工具面**：与 DSH 内置 `standard` 预设逐条一致（常规工具挂载），差异只有两处：
+  1. `persona` 换成科研助理设定（真实性、可追溯、权限、原稿保护四条不可协商约束）。
+  2. `skill-filesystem` 增加 `customSkillDirs`，指向本包随附的 `skills/`。
+- **刻意不挂 `tool-plugin-manager`**：该行的 `!!js` 条件依赖 `ctx.get('profileContext')`，在 preset 作用域内取不到实例，只会失活并留下诊断噪音。
+
+## 预置技能
+
+| 目录 | 作用 |
+|---|---|
+| `natural-chinese` | 中文写作去 AI 痕迹 |
+| `nature-academic-search` | 文献检索：多源检索策略、MeSH 检索式、去重、引文核对 |
+| `nature-paper-card` | 论文解读：证据链精读卡 |
+| `nature-reviewer` | 模拟同行评审与稿件一致性审计 |
+| `nature-writing` | 论文撰写与论证重构（含综述） |
+| `nature-ref-verifier` | 参考文献逐字段多源核验 |
+| `nature-shared` | 上两者的共享参考依赖，不独立触发 |
+
+技能来源见 [`skills/NOTICE.md`](skills/NOTICE.md)。
+
+## 安装
+
+需要 DSH Desktop 或可用的 dsh 安装。在 DSH 会话里用 `plugin_manager` 以本目录为 target 安装：
+
+```
+plugin_manager { "action": "install_bundle", "target": "<本目录绝对路径>" }
+```
+
+或用本地路径依赖自行挂到 profile：
+
+```json
+"dependencies": { "@local/dsh-research-preset": "link:<本目录绝对路径>" }
+```
+
+修改 `cordis.patch.yml` 后，用 `plugin_manager` 对该 bundle 做一次 disable/enable 即可重新加载；已开启的会话保持启动时的插件版本，新行为要在新会话里验证。
+
+## 目录
+
+- `package.json` — bundle 清单，`dsh.bundle.patch` 指向 `cordis.patch.yml`
+- `cordis.patch.yml` — 预设声明（`insert` 一条 `preset-research`）
+- `skills/` — 随包预置的技能
+- `src/skill-filesystem-importer.js` — 备用侧车，当前未被 `cordis.patch.yml` 引用，见文件头注释
+
+## 已知状态
+
+- 预设声明在 DSH 0.2.2-rc.5 上能注册（`agentPresets` 列出 `research`），但运行时 `include:preset-research` 的 `fiberPhase` 为 `active/false`，`agentPresets` 解析不到 `research`。因此技能是否真正进入会话技能目录尚未验证。`cordis.patch.yml` 末尾的 `skills-probe` 行就是为此保留的探针：在新开的科研模式会话里调用 `agentPresets.readDocument('research')`，结果里出现 `id: skills-probe` 说明行已激活。判定后可删除该行。
+- `nature-reviewer`、`nature-shared` 的正文会路由到 `nature-response`、`nature-polishing`、`nature-reader`，这些技能本仓库未预置，路由目标会落空。
+
+## 许可
+
+本仓库的预设配置为 MIT。`skills/` 下的第三方技能遵循各自原始许可，见 [`skills/NOTICE.md`](skills/NOTICE.md)。
