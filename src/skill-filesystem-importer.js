@@ -5,14 +5,14 @@
  * `@deepseek-ai/dsh-skill-filesystem` directly; the Loader imports preset rows
  * as AST, which is not resolvable through this package). Kept as a fallback:
  * if the Loader ever switches preset rows to real module imports, a row names
- * `@local/dsh-research-preset/skill-filesystem` and this file resolves the
+ * `dsh-research-preset/skill-filesystem` and this file resolves the
  * provider from `DSH_INSTALL_DIR` at runtime, because that package lives inside
  * the DSH installation and a preset cannot import it from there.
  *
  * The preset row would pass its config through `GroupConfig`, because an ES
  * module cannot read the Loader's per-row config.
  *
- * @module @local/dsh-research-preset
+ * @module dsh-research-preset
  */
 
 import { createRequire } from 'node:module'

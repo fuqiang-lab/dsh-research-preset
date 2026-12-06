@@ -1,8 +1,16 @@
 {
-  "name": "@local/dsh-research-preset",
+  "name": "dsh-research-preset",
   "version": "1.0.0",
   "description": "DSH 预设「科研模式」：standard 常规工具面 + 证据优先的科研 persona",
-  "private": true,
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "agent-preset",
+    "bundle",
+    "research",
+    "scientific-writing"
+  ],
+  "license": "MIT",
   "type": "module",
   "main": "./src/skill-filesystem-importer.js",
   "exports": {
@@ -10,9 +18,31 @@
     "./skill-filesystem": "./src/skill-filesystem-importer.js",
     "./package.json": "./package.json"
   },
+  "files": [
+    "cordis.patch.yml",
+    "src/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fuqiang-lab/dsh-research-preset.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fuqiang-lab/dsh-research-preset/issues"
+  },
+  "homepage": "https://github.com/fuqiang-lab/dsh-research-preset#readme",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
   }
 }

@@ -25,17 +25,27 @@ DeepSeek Harness 的 agent 预设「科研模式」（preset id: `research`）�
 
 ## 安装
 
-需要 DSH Desktop 或可用的 dsh 安装。在 DSH 会话里用 `plugin_manager` 以本目录为 target 安装：
+已发布到 npm 的包名为 `dsh-research-preset`。
+
+在 DSH 会话里用 `plugin_manager` 直接安装：
+
+```
+plugin_manager { "action": "install_bundle", "target": "dsh-research-preset" }
+```
+
+或开发时用本地路径安装：
 
 ```
 plugin_manager { "action": "install_bundle", "target": "<本目录绝对路径>" }
 ```
 
-或用本地路径依赖自行挂到 profile：
+或用依赖声明挂到 profile：
 
 ```json
-"dependencies": { "@local/dsh-research-preset": "link:<本目录绝对路径>" }
+"dependencies": { "dsh-research-preset": "^1.0.0" }
 ```
+
+本地开发时可改为 `"link:<本目录绝对路径>"`。
 
 修改 `cordis.patch.yml` 后，用 `plugin_manager` 对该 bundle 做一次 disable/enable 即可重新加载；已开启的会话保持启动时的插件版本，新行为要在新会话里验证。
 

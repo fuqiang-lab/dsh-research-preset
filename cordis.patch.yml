@@ -12,8 +12,8 @@
 #
 # 预置 skills：skill-filesystem 只扫描本包根目录下的 skills/，即
 # D:\Coding\dsh-research-preset\skills。路径由解析到的本包 package.json 所在目录
-# 直接拼 skills/（pnpm 的 link: 依赖解析到真实包目录，不是 node_modules 里的副本），
-# 因此在其他机器上同样成立。
+# 直接拼 skills/（pnpm 的 link: 依赖解析到真实包目录，不是 node_modules 里的副本；
+# 从 npm 安装时解析到 node_modules 下的包目录），因此在其他机器上同样成立。
 #   natural-chinese         自然中文写作
 #   nature-academic-search  文献检索（多源检索 / MeSH 检索式 / 引文核对）
 #   nature-paper-card       论文解读（证据链精读卡）
@@ -89,7 +89,7 @@
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
               customSkillDirs:
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-research-preset/package.json')), 'skills')
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-research-preset/package.json')), 'skills')
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
           - id: command-goal
