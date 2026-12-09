@@ -15,10 +15,14 @@
 | `ggplot2` | 同上 | `4a3b72b` | MIT |
 | `roast-my-chart` | 同上 | `4a3b72b` | MIT（该目录另含 `LICENSE.txt`） |
 | `inspiration` | 同上 | `4a3b72b` | MIT |
+| `stop-slop` | [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) | `8da1f03` | MIT（见该目录 `LICENSE`，Copyright (c) 2025 Hardik Pandya） |
+| `stop-ai-slop-zh` | [VincentOld/stop-slop-zh](https://github.com/VincentOld/stop-slop-zh) | `42305b6` | MIT（见该目录 `LICENSE`，Copyright (c) 2026 文森 (Wen Sen)） |
 
 说明：
 
 - `natural-chinese` 原目录名为 `natural-chinese-protocol`，复制时按 `SKILL.md` 的 `name` 字段改为 `natural-chinese`；内容未改，复制时带来的嵌套 `.git` 已移除。
+- `stop-ai-slop-zh` 上游仓库名为 `VincentOld/stop-slop-zh`，复制时按 `SKILL.md` 的 `name` 字段（`stop-ai-slop-zh`）改为现目录名；内容未改，嵌套 `.git` 已移除。
+- `stop-slop` 与 `stop-ai-slop-zh` 是两套独立规则：前者针对英文 AI 写作痕迹，后者明确声明不是前者的翻译，为中文重写。中文场景优先用 `stop-ai-slop-zh`。
 - `nature-skills` 系列技能彼此通过 `../nature-shared/...` 相对路径引用，`nature-shared` 因此一并预置。
 - `nature-academic-search` 的搜索工具清单面向 MCP 工具（`search_papers`、`search_scopus` 等）。本仓库不附带这些 MCP 服务；未接入时该技能可用的是检索策略、MeSH 检索式、去重与引文核对方论部分。
 

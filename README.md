@@ -24,6 +24,8 @@ DeepSeek Harness 的 agent 预设「科研模式」（preset id: `research`）�
 | `ggplot2` | 科研配图：出版级 R 绘图规范 |
 | `roast-my-chart` | 投稿前配图自检：61 条图错清单逐条核查 |
 | `inspiration` | 绘图前找参考：检索已发布图表并给出出处（需联网） |
+| `stop-slop` | 英文写作去 AI 痕迹：删虚词套路、拆固定句式、评分自检 |
+| `stop-ai-slop-zh` | 中文写作去 AI 痕迹：八条改写规则 + 五维评分（非英文版翻译） |
 
 技能来源见 [`skills/NOTICE.md`](skills/NOTICE.md)。
 

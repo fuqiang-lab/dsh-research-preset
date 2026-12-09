@@ -26,6 +26,8 @@
 #   ggplot2                 科研出版级 R 绘图（ggplot2）
 #   roast-my-chart          投稿前配图自检：对照 61 条 Data to Viz 图错清单
 #   inspiration             绘图前检索已发布图表的参考（需联网，单源可用）
+#   stop-slop               英文写作去 AI 痕迹（删虚词套路 / 拆固定句式 / 五维评分）
+#   stop-ai-slop-zh         中文写作去 AI 痕迹（八条改写规则，非英文版翻译）
 - insert:
     - id: preset-research
       name: '@deepseek-ai/dsh-agent-preset'
