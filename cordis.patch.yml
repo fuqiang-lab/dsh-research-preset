@@ -22,6 +22,10 @@
 #   nature-ref-verifier     参考文献核验（Crossref / IEEE Xplore 逐字段比对）
 #   nature-shared           nature-writing 与 nature-reviewer 的共享参考依赖，
 #                           不独立触发（其 SKILL.md 明示 Do not invoke）
+#   matplotlib              科研出版级 Python 绘图（Matplotlib / Seaborn / GeoPandas）
+#   ggplot2                 科研出版级 R 绘图（ggplot2）
+#   roast-my-chart          投稿前配图自检：对照 61 条 Data to Viz 图错清单
+#   inspiration             绘图前检索已发布图表的参考（需联网，单源可用）
 - insert:
     - id: preset-research
       name: '@deepseek-ai/dsh-agent-preset'

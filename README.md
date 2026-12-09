@@ -20,6 +20,10 @@ DeepSeek Harness 的 agent 预设「科研模式」（preset id: `research`）�
 | `nature-writing` | 论文撰写与论证重构（含综述） |
 | `nature-ref-verifier` | 参考文献逐字段多源核验 |
 | `nature-shared` | 上两者的共享参考依赖，不独立触发 |
+| `matplotlib` | 科研配图：出版级 Python 绘图规范（Matplotlib / Seaborn） |
+| `ggplot2` | 科研配图：出版级 R 绘图规范 |
+| `roast-my-chart` | 投稿前配图自检：61 条图错清单逐条核查 |
+| `inspiration` | 绘图前找参考：检索已发布图表并给出出处（需联网） |
 
 技能来源见 [`skills/NOTICE.md`](skills/NOTICE.md)。
 
