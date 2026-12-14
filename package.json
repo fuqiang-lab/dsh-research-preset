@@ -1,6 +1,6 @@
 {
   "name": "dsh-research-preset",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "DSH 预设「科研模式」：standard 常规工具面 + 证据优先的科研 persona",
   "keywords": [
     "dsh",
@@ -31,7 +31,8 @@
     }
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24.22.3",
+    "dsh": "^0.3.0-rc.1"
   },
   "repository": {
     "type": "git",

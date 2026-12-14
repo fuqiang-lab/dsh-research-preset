@@ -4,6 +4,9 @@
 # 区别有两处：本预设使用自己的 persona；skill-filesystem 多了一个
 # customSkillDirs，指向本包随附的 skills/。
 #
+# Office 工具使用 @deepseek-ai/dsh-tool-document：DSH 0.2.3-alpha.2 起
+# `dsh-tool-office` 更名为 `dsh-tool-document`，工具名 office_* 改为 document_*。
+#
 # 刻意不挂 tool-plugin-manager：该行的 `!!js` 条件依赖 `ctx.get('profileContext')`，
 # 在 preset 作用域内引用不到实例，只会失活并留下诊断噪音。
 #
@@ -181,8 +184,8 @@
               searchTimeoutMs: 60000
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          - id: tool-office
-            name: '@deepseek-ai/dsh-tool-office'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
           - id: tool-plugin-market
             name: '@deepseek-ai/dsh-plugin-market/tools'
             disabled: true

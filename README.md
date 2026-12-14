@@ -64,7 +64,7 @@ plugin_manager { "action": "install_bundle", "target": "<本目录绝对路径>"
 
 ## 已知状态
 
-- 预设声明在 DSH 0.2.2-rc.5 上能注册（`agentPresets` 列出 `research`），但运行时 `include:preset-research` 的 `fiberPhase` 为 `active/false`，`agentPresets` 解析不到 `research`。因此技能是否真正进入会话技能目录尚未验证。`cordis.patch.yml` 末尾的 `skills-probe` 行就是为此保留的探针：在新开的科研模式会话里调用 `agentPresets.readDocument('research')`，结果里出现 `id: skills-probe` 说明行已激活。判定后可删除该行。
+- 当前版本面向 DSH 0.3.0-rc.1，已按 0.2.3-alpha.2 的改名迁移 Office 工具行：`@deepseek-ai/dsh-tool-office` → `@deepseek-ai/dsh-tool-document`（工具名 `office_*` → `document_*`）。
 - `nature-reviewer`、`nature-shared` 的正文会路由到 `nature-response`、`nature-polishing`、`nature-reader`，这些技能本仓库未预置，路由目标会落空。
 
 ## 许可
