@@ -26,6 +26,7 @@ DeepSeek Harness 的 agent 预设「科研模式」（preset id: `research`）�
 | `inspiration` | 绘图前找参考：检索已发布图表并给出出处（需联网） |
 | `stop-slop` | 英文写作去 AI 痕迹：删虚词套路、拆固定句式、评分自检 |
 | `stop-ai-slop-zh` | 中文写作去 AI 痕迹：八条改写规则 + 五维评分（非英文版翻译） |
+| `cn-humanizer-academic` | 中文学术论文降 AIGC 检测率：7 条硬性约束 + 5 大语义级重写策略（针对知网/维普/PaperPass 的 BERT 分类器） |
 
 技能来源见 [`skills/NOTICE.md`](skills/NOTICE.md)。
 
