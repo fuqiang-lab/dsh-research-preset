@@ -5,7 +5,7 @@ DeepSeek Harness 的 agent 预设「科研模式」（preset id: `research`）�
 ## 组成
 
 - **工具面**：与 DSH 内置 `standard` 预设逐条一致（常规工具挂载），差异只有两处：
-  1. `persona` 换成科研助理设定（真实性、可追溯、权限、原稿保护四条不可协商约束）。
+  1. `persona` 换成科研助理设定：用 XML 标签分节（角色、约束、问题澄清、术语、写作、批判性反馈、不可核验处理、输出格式、示例），含真实性、可追溯、权限、原稿保护四条不可协商约束，并要求新研究问题先与用户澄清再动手。
   2. `skill-filesystem` 增加 `customSkillDirs`，指向本包随附的 `skills/`。
 - **刻意不挂 `tool-plugin-manager`**：该行的 `!!js` 条件依赖 `ctx.get('profileContext')`，在 preset 作用域内取不到实例，只会失活并留下诊断噪音。
 
