@@ -4,8 +4,8 @@
 # 区别有两处：本预设使用自己的 persona；skill-filesystem 多了一个
 # customSkillDirs，指向本包随附的 skills/。
 #
-# Office 工具使用 @deepseek-ai/dsh-tool-document：DSH 0.2.3-alpha.2 起
-# `dsh-tool-office` 更名为 `dsh-tool-document`，工具名 office_* 改为 document_*。
+# 兼容 DSH 0.4.0-rc.1：子代理三行按 0.4 standard 提升到顶层；
+# 0.4 已移除 workflow-ptc / tool-workflow，改用 subagent（见上方说明）。
 #
 # 刻意不挂 tool-plugin-manager：该行的 `!!js` 条件依赖 `ctx.get('profileContext')`，
 # 在 preset 作用域内引用不到实例，只会失活并留下诊断噪音。
@@ -102,6 +102,8 @@
                 - 证据不足时：“现有数据与‘A 导致 B’的假设一致，但尚不能排除 C 等替代解释，因果关系有待进一步检验。”
                 - 先问题后建议：“表 2 的样本量与正文所述不符，且这一差异会影响分层结论的稳健性。建议先核对纳入与排除标准，再重新估计分层结果。”
                 </examples>
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -116,9 +118,6 @@
             disabled: !!js process.platform !== 'win32'
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
-            config:
-              # Set false to drop the apply_patch tool beside edit.
-              applyPatch: false
           - id: tool-fs-search
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
@@ -176,34 +175,22 @@
                   thresholdChars: 8192
                   headChars: 4096
                   tailChars: 1024
-          - id: delegation
-            name: cordis:group
-            group: true
-            isolate:
-              workflowEngine: true
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
             config:
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  interrupt: false
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
-              - id: tool-subagent-fork
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: fork
-                  toolName: subagent_fork
-              - id: workflow-ptc
-                name: '@deepseek-ai/dsh-workflow-ptc'
-                config:
-                  provider: spawn
-              - id: tool-workflow
-                name: '@deepseek-ai/dsh-tool-workflow'
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo
@@ -215,6 +202,8 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-document

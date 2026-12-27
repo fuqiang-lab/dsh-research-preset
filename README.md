@@ -65,7 +65,7 @@ plugin_manager { "action": "install_bundle", "target": "<本目录绝对路径>"
 
 ## 已知状态
 
-- 当前版本面向 DSH 0.3.0-rc.1，已按 0.2.3-alpha.2 的改名迁移 Office 工具行：`@deepseek-ai/dsh-tool-office` → `@deepseek-ai/dsh-tool-document`（工具名 `office_*` → `document_*`）。
+- 当前版本面向 DSH 0.4.0-rc.1：已移除 0.4 删除的 `workflow-ptc` / `tool-workflow` 行，子代理三行按 0.4 `standard` 提升到顶层，并补齐 `progress-updates` 与 `tool-cordis`。
 - `nature-reviewer`、`nature-shared` 的正文会路由到 `nature-response`、`nature-polishing`、`nature-reader`，这些技能本仓库未预置，路由目标会落空。
 
 ## 许可
