@@ -1,20 +1,20 @@
 # 预设 bundle：「科研模式」（preset id: research）
 #
-# 工具面：与 @deepseek-ai/dsh-web-app 的 standard 预设逐条一致（常规工具挂载），
-# 区别有两处：本预设使用自己的 persona；skill-filesystem 多了一个
-# customSkillDirs，指向本包随附的 skills/。
+# 工具面：对齐 DSH 0.4.0-rc.1 的 @deepseek-ai/dsh-web-app standard 预设，
+# 差异仅三处：本预设使用自己的 persona；skill-filesystem 多了 customSkillDirs，
+# 指向本包随附的 skills/；tool-fs 关闭 applyPatch，避免与 edit 重复提供编辑工具。
 #
-# Office 工具使用 @deepseek-ai/dsh-tool-document：DSH 0.2.3-alpha.2 起
-# `dsh-tool-office` 更名为 `dsh-tool-document`，工具名 office_* 改为 document_*。
-#
-# 刻意不挂 tool-plugin-manager：该行的 `!!js` 条件依赖 `ctx.get('profileContext')`，
-# 在 preset 作用域内引用不到实例，只会失活并留下诊断噪音。
+# 迁移记录：
+#   - DSH 0.2.3-alpha.2 起 Office 工具由 dsh-tool-office 更名为 dsh-tool-document。
+#   - DSH 0.3.0-rc.3 起移除 workflow / Ralph：不再挂载 dsh-workflow-ptc 与
+#     dsh-tool-workflow，也不再需要仅供它们使用的 delegation / workflowEngine 隔离。
+#   - DSH 0.4.0-rc.1 的 standard 已新增 progress-updates、tool-cordis，并按
+#     `!ctx.get('profileContext')` 条件挂载 tool-plugin-manager，本预设同步对齐。
 #
 # 子条目的 `!!js` 表达式由 agent-preset 的 group 标记原样保留，在各插件自身
 # 加载时才求值——平台判断不在这里执行。
 #
-# 预置 skills：skill-filesystem 只扫描本包根目录下的 skills/，即
-# D:\Coding\dsh-research-preset\skills。路径由解析到的本包 package.json 所在目录
+# 预置 skills：skill-filesystem 扫描本包根目录下的 skills/。路径由解析到的本包 package.json 所在目录
 # 直接拼 skills/（pnpm 的 link: 依赖解析到真实包目录，不是 node_modules 里的副本；
 # 从 npm 安装时解析到 node_modules 下的包目录），因此在其他机器上同样成立。
 #   natural-chinese         自然中文写作
@@ -31,6 +31,7 @@
 #   inspiration             绘图前检索已发布图表的参考（需联网，单源可用）
 #   stop-slop               英文写作去 AI 痕迹（删虚词套路 / 拆固定句式 / 五维评分）
 #   stop-ai-slop-zh         中文写作去 AI 痕迹（八条改写规则，非英文版翻译）
+#   cn-humanizer-academic   中文学术论文降 AIGC 检测率（语义级重写策略）
 - insert:
     - id: preset-research
       name: '@deepseek-ai/dsh-agent-preset'
@@ -102,6 +103,8 @@
                 - 证据不足时：“现有数据与‘A 导致 B’的假设一致，但尚不能排除 C 等替代解释，因果关系有待进一步检验。”
                 - 先问题后建议：“表 2 的样本量与正文所述不符，且这一差异会影响分层结论的稳健性。建议先核对纳入与排除标准，再重新估计分层结果。”
                 </examples>
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -176,34 +179,22 @@
                   thresholdChars: 8192
                   headChars: 4096
                   tailChars: 1024
-          - id: delegation
-            name: cordis:group
-            group: true
-            isolate:
-              workflowEngine: true
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
             config:
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  interrupt: false
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
-              - id: tool-subagent-fork
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: fork
-                  toolName: subagent_fork
-              - id: workflow-ptc
-                name: '@deepseek-ai/dsh-workflow-ptc'
-                config:
-                  provider: spawn
-              - id: tool-workflow
-                name: '@deepseek-ai/dsh-tool-workflow'
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo
@@ -215,28 +206,15 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-document
             name: '@deepseek-ai/dsh-tool-document'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
           - id: tool-plugin-market
             name: '@deepseek-ai/dsh-plugin-market/tools'
             disabled: true
-          # ── 预置 skills 探测 ───────────────────────────────────────────
-          # 以下这些行本应注入 research 作用域，但运行时 `include:preset-research`
-          # 的 fiberPhase 是 active/false，agentPresets 解析不出 research。
-          # 在这一点被证实之前，skills 是否真的进入会话技能目录仍属未知。
-          # 这一行不改变任何行为，只是把结论写进预设文档，读一次即可判定：
-          #
-          #   在 GUI 里开一个「科研模式」会话，请它调用
-          #   agentPresets.readDocument('research')
-          #     result 里出现 id: skills-probe  → 行已激活，skills 已加载
-          #     result 里没有这一行              → 行未激活，技能没进目录
-          #
-          # 判定完成后删掉这一行（以及它的 disabled 条件）即可。
-          - id: skills-probe
-            name: '@deepseek-ai/dsh-persona'
-            config:
-              suffix: |-
-                Probe marker: skills-probe. This line exists only to show that the research preset's rows activate.
-            disabled: !!js "!process.getBuiltinModule('node:fs').existsSync(process.getBuiltinModule('node:path').join(String(process.env.DSH_PROFILE_DIR ?? ''), 'node_modules', '@local', 'dsh-research-preset', 'skills', 'nature-writing', 'SKILL.md'))"

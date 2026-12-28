@@ -4,10 +4,10 @@ DeepSeek Harness 的 agent 预设「科研模式」（preset id: `research`）�
 
 ## 组成
 
-- **工具面**：与 DSH 内置 `standard` 预设逐条一致（常规工具挂载），差异只有两处：
+- **工具面**：对齐 DSH `0.4.0-rc.1` 内置 `standard` 预设（含 `progress-updates`、`tool-cordis` 与按条件挂载的 `tool-plugin-manager`），差异只有三处：
   1. `persona` 换成科研助理设定：用 XML 标签分节（角色、约束、问题澄清、术语、写作、批判性反馈、不可核验处理、输出格式、示例），含真实性、可追溯、权限、原稿保护四条不可协商约束，并要求新研究问题先与用户澄清再动手。
   2. `skill-filesystem` 增加 `customSkillDirs`，指向本包随附的 `skills/`。
-- **刻意不挂 `tool-plugin-manager`**：该行的 `!!js` 条件依赖 `ctx.get('profileContext')`，在 preset 作用域内取不到实例，只会失活并留下诊断噪音。
+  3. `tool-fs.applyPatch` 设为 `false`：保留 `edit`，不重复注册 `apply_patch`。
 
 ## 预置技能
 
@@ -65,7 +65,7 @@ plugin_manager { "action": "install_bundle", "target": "<本目录绝对路径>"
 
 ## 已知状态
 
-- 当前版本面向 DSH 0.3.0-rc.1，已按 0.2.3-alpha.2 的改名迁移 Office 工具行：`@deepseek-ai/dsh-tool-office` → `@deepseek-ai/dsh-tool-document`（工具名 `office_*` → `document_*`）。
+- 当前版本 `1.5.0` 面向 DSH `0.4.0-rc.1`：工具行已对齐该版 `standard`；旧版 DSH 不再受支持。已按 `0.2.3-alpha.2` 迁移 Office 工具行（`dsh-tool-office` → `dsh-tool-document`），并移除 `workflow` / Ralph 退役后遗留的 `dsh-workflow-ptc`、`dsh-tool-workflow` 与 `workflowEngine` 隔离。
 - `nature-reviewer`、`nature-shared` 的正文会路由到 `nature-response`、`nature-polishing`、`nature-reader`，这些技能本仓库未预置，路由目标会落空。
 
 ## 许可
